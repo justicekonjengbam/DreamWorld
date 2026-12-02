@@ -1,3 +1,14 @@
+export const XP_PER_DREAM_LEVEL = 108
+
+export const getDreamProgress = (points = 0) => {
+  const totalXp = Math.max(0, parseInt(points, 10) || 0)
+  const dreamLevel = Math.floor(totalXp / XP_PER_DREAM_LEVEL)
+  const currentXp = totalXp % XP_PER_DREAM_LEVEL
+  const progressPercent = (currentXp / XP_PER_DREAM_LEVEL) * 100
+  const xpToNextLevel = XP_PER_DREAM_LEVEL - currentXp
+  return { totalXp, dreamLevel, currentXp, progressPercent, xpToNextLevel }
+}
+
 // Legacy role ID aliases for smooth migration to the 9 one-word core roles
 export const ROLE_ALIASES = {
   florist: 'cultivator',

@@ -18,7 +18,7 @@ function AdminDashboard() {
         loading,
         quests, addQuest, updateQuest, deleteQuest,
         roles, addRole, updateRole, deleteRole, syncViableRoles,
-        characters, addCharacter, updateCharacter, deleteCharacter, reorderCharacter,
+        characters, addCharacter, updateCharacter, deleteCharacter, reorderCharacter, updateDreamerPoints,
         sponsors, addSponsor, updateSponsor, deleteSponsor,
         events, addEvent, updateEvent, deleteEvent,
         announcement, updateAnnouncement,
@@ -865,13 +865,29 @@ Your task today is to complete Chapter 2 of Advanced Magic. Focus on the breathi
                                             />
                                             <div>
                                                 <h4>{c.name}</h4>
-                                                <div style={{ display: 'flex', gap: '5px', alignItems: 'center' }}>
-                                                    <Badge>{c.role}</Badge>
-                                                    <span style={{ fontSize: '0.8rem', color: 'var(--color-accent)', fontWeight: 'bold' }}>Lvl {c.level || 0}</span>
+                                                <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                                                    <Badge>{c.role || 'Unassigned'}</Badge>
+                                                    <span style={{ fontSize: '0.8rem', color: 'var(--color-accent)', fontWeight: 'bold' }}>
+                                                        Dream Lvl {c.level || 0}
+                                                    </span>
+                                                    <span style={{ fontSize: '0.78rem', color: 'var(--color-cyan)' }}>
+                                                        {(c.points || 0) % 108}/108 XP ({c.points || 0} total)
+                                                    </span>
+                                                </div>
+                                                <div style={{ width: '180px', maxWidth: '100%', height: '5px', background: 'rgba(255,255,255,0.1)', borderRadius: '999px', overflow: 'hidden', marginTop: '6px' }}>
+                                                    <div style={{ width: `${(((c.points || 0) % 108) / 108) * 100}%`, height: '100%', background: 'linear-gradient(90deg, var(--color-cyan), var(--color-gold))' }} />
                                                 </div>
                                             </div>
                                         </div>
                                         <div className="admin-item-actions">
+                                            <button
+                                                type="button"
+                                                title="Award +10 XP (Syncs to Supabase)"
+                                                onClick={() => updateDreamerPoints(c.id, (c.points || 0) + 10)}
+                                                style={{ fontSize: '0.76rem', padding: '4px 8px', borderRadius: '6px', border: '1px solid rgba(76,161,175,0.35)', background: 'rgba(76,161,175,0.12)', color: '#7ec8e3', cursor: 'pointer' }}
+                                            >
+                                                +10 XP
+                                            </button>
                                             <button onClick={() => {
                                                 setEditingId(c.id);
                                                 setMemberFormData({

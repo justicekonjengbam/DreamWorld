@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useEffect, useMemo } from 'react'
 import { supabase } from '../lib/supabase'
 import { quests as initialQuests } from '../data/quests'
-import { roles as initialRoles, characters as initialCharacters, ROLE_SPECIALTIES, resolveRoleId } from '../data/characters'
+import { roles as initialRoles, characters as initialCharacters, ROLE_SPECIALTIES, resolveRoleId, getDreamProgress } from '../data/characters'
 import { events as initialEvents } from '../data/events'
 
 
@@ -82,6 +82,7 @@ export const ContentProvider = ({ children }) => {
                         }
                     }
 
+                    const xpProgress = getDreamProgress(c.points)
                     return {
                         ...c,
                         coverImage: c.cover_image,
@@ -90,8 +91,9 @@ export const ContentProvider = ({ children }) => {
                         clan: c.clan || null,
                         themes: typeof c.themes === 'string' ? c.themes.split(',').map(t => t.trim()).filter(Boolean) : [],
                         socials: { youtube: c.youtube, instagram: c.instagram, facebook: c.facebook, twitter: c.twitter },
-                        level: Math.floor((c.points || 0) / 108),
-                        points: c.points || 0,
+                        level: xpProgress.dreamLevel,
+                        points: xpProgress.totalXp,
+                        xpProgress,
                         stats: {
                             knowledge: c.stat_knowledge ?? 50,
                             discipline: c.stat_discipline ?? 50,
@@ -394,6 +396,23 @@ export const ContentProvider = ({ children }) => {
 
     const deleteCharacter = async (id) => {
         if (await saveToSupabase('dreamers', null, true, id)) fetchData()
+    }
+
+    const updateDreamerPoints = async (characterId, newPoints) => {
+        const sanitizedPoints = Math.max(0, parseInt(newPoints, 10) || 0)
+        try {
+            const { error } = await supabase
+                .from('dreamers')
+                .update({ points: sanitizedPoints })
+                .eq('id', characterId)
+            if (error) throw error
+            await fetchData()
+            return true
+        } catch (err) {
+            console.error('Error updating dreamer XP:', err)
+            alert(`Database Error: ${err.message}`)
+            return false
+        }
     }
 
     const requestProfileUpdate = async (characterId, requestedChanges) => {
@@ -748,7 +767,7 @@ export const ContentProvider = ({ children }) => {
             loading,
             quests, addQuest, updateQuest, deleteQuest,
             roles, addRole, updateRole, deleteRole, syncViableRoles,
-            characters, addCharacter, updateCharacter, deleteCharacter,
+            characters, addCharacter, updateCharacter, deleteCharacter, updateDreamerPoints,
             sponsors, addSponsor, updateSponsor, deleteSponsor,
             events, addEvent, updateEvent, deleteEvent,
             announcement, updateAnnouncement,

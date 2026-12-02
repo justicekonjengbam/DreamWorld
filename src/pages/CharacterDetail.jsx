@@ -7,7 +7,7 @@ import Button from '../components/Button'
 import ImageModal from '../components/ImageModal'
 import Avatar from '../components/Avatar'
 import StatGraph from '../components/StatGraph'
-import { resolveRoleId } from '../data/characters'
+import { resolveRoleId, XP_PER_DREAM_LEVEL, getDreamProgress } from '../data/characters'
 import './CharacterDetail.css'
 
 function CharacterDetail() {
@@ -34,6 +34,8 @@ function CharacterDetail() {
 
   const resolvedRoleId = resolveRoleId(character.role)
   const role = roles.find(r => r.id === character.role) || roles.find(r => resolveRoleId(r.id) === resolvedRoleId)
+
+  const { dreamLevel, currentXp, progressPercent, xpToNextLevel, totalXp } = getDreamProgress(character.points)
 
   const openLightbox = (src) => {
     if (!src) return
@@ -124,11 +126,25 @@ function CharacterDetail() {
             <div className="character-stats-row">
               <div className="stat-pill level">
                 <span className="label">DREAM LEVEL</span>
-                <span className="value">{character.level || 0}</span>
+                <span className="value">{dreamLevel}</span>
               </div>
               <div className="stat-pill points">
-                <span className="value">{character.points || 0}</span>
-                <span className="label">XP</span>
+                <span className="value">{totalXp}</span>
+                <span className="label">TOTAL XP</span>
+              </div>
+            </div>
+
+            <div className="detail-xp-progress">
+              <div className="detail-xp-header">
+                <span className="detail-xp-label">Progress to Dream Level {dreamLevel + 1}</span>
+                <span className="detail-xp-values">{currentXp} / {XP_PER_DREAM_LEVEL} XP</span>
+              </div>
+              <div className="detail-xp-track">
+                <div className="detail-xp-fill" style={{ width: `${progressPercent}%` }}></div>
+              </div>
+              <div className="detail-xp-footer">
+                <span>108 XP = 1 Dream Level</span>
+                <span>{xpToNextLevel} XP needed</span>
               </div>
             </div>
 
