@@ -48,7 +48,7 @@ function Home() {
           <img src="/logo.png" alt="DreamWorld Logo" className="hero-logo animate-on-scroll delay-1" />
           {/* <h1 className="hero-title animate-on-scroll delay-2">DreamWorld</h1> */}
           <p className="hero-description animate-on-scroll delay-3">
-            A vision of a future civilization where nature, knowledge, technology, kindness, creativity, and human growth exist in harmony.
+            A living world where craft, nature, technology, and community grow together—one quest at a time.
           </p>
           <div className="hero-buttons animate-on-scroll delay-4">
             <Link to="/about"><Button variant="primary">Explore DreamWorld</Button></Link>
@@ -63,17 +63,17 @@ function Home() {
 
 
       <section className="mission container">
-        <h2 className="animate-on-scroll mission-title">Our Vision & Core Lore</h2>
-        <p className="animate-on-scroll delay-1 mission-subtitle">A fantasy-futuristic civilization where advanced technology blends beautifully with nature</p>
+        <h2 className="animate-on-scroll mission-title">What DreamWorld Is</h2>
+        <p className="animate-on-scroll delay-1 mission-subtitle">A peaceful world built around real craft, curiosity, and growing together</p>
         <div className="mission-content animate-on-scroll delay-2">
           <p>
-            DreamWorld is a vision of a future civilization where nature, knowledge, technology, kindness, creativity, and human growth exist in harmony. It is a peaceful, living world centered around a massive ancient World Tree, illuminated by bioluminescent forests and golden magical particles under a soft glowing atmosphere.
+            DreamWorld started with a simple question: what if a world didn&apos;t revolve around combat, swords, or competition—but around creating, learning, and helping each other grow?
           </p>
           <p>
-            In this world, we avoid the conflicts of generic fantasy RPGs—there are no swords, dragons, or combat. Instead, our society thrives on crystal-powered knowledge structures, living architecture integrated directly into the ecosystems, and floating islands that represent the heights of human imagination and technological benevolence.
+            Here, every member brings a real-world craft—builders and architects, farmers and gardeners, bakers and cooks, artists, scholars, healers, and athletes. Nature and technology work side by side, and every skill adds life to the world we are shaping.
           </p>
           <p>
-            Every week, we embark on small "quests"—mindful acts of creation, environmental stewardship, learning, and mutual support. From nurturing a seed of bioluminescent flora to building open-source knowledge libraries, every step is designed to bring us closer to a beautiful dream.
+            Each week brings small, practical quests—acts of making, caring, and learning that turn everyday effort into lasting progress. Step by step, Dreamers earn XP, raise their Dream Level, and build something real together.
           </p>
         </div>
       </section>
