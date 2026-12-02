@@ -6,6 +6,7 @@ import './Navbar.css'
 const PRIMARY_LINKS = [
   { to: '/', label: 'Home', exact: true },
   { to: '/about', label: 'Story' },
+  { to: '/roles', label: 'Roles' },
   { to: '/characters', label: 'Dreamers' },
   { to: '/quests', label: 'Quests' },
   { to: '/events', label: 'Events' },
@@ -13,7 +14,6 @@ const PRIMARY_LINKS = [
 ]
 
 const MORE_LINKS = [
-  { to: '/roles', label: 'Roles' },
   { to: '/creator', label: 'Creator' },
   { to: '/funders', label: 'Support Us' },
   { to: '/thanks', label: 'Sponsors' },
