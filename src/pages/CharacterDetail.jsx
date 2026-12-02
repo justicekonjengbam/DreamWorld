@@ -7,6 +7,7 @@ import Button from '../components/Button'
 import ImageModal from '../components/ImageModal'
 import Avatar from '../components/Avatar'
 import StatGraph from '../components/StatGraph'
+import { resolveRoleId } from '../data/characters'
 import './CharacterDetail.css'
 
 function CharacterDetail() {
@@ -31,7 +32,8 @@ function CharacterDetail() {
     )
   }
 
-  const role = roles.find(r => r.id === character.role)
+  const resolvedRoleId = resolveRoleId(character.role)
+  const role = roles.find(r => r.id === character.role) || roles.find(r => resolveRoleId(r.id) === resolvedRoleId)
 
   const openLightbox = (src) => {
     if (!src) return

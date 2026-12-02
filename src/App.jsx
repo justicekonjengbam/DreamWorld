@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Routes, Route, useLocation, Navigate } from 'react-router-dom'
 import { useAudio } from './context/AudioContext'
+import { playButtonClickSound } from './hooks/useButtonSound'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import AudioPlayer from './components/AudioPlayer'
@@ -10,6 +11,8 @@ import Home from './pages/Home'
 import About from './pages/About'
 import Characters from './pages/Characters'
 import CharacterDetail from './pages/CharacterDetail'
+import Roles from './pages/Roles'
+import RoleDetail from './pages/RoleDetail'
 import Creator from './pages/Creator'
 import Quests from './pages/Quests'
 import Events from './pages/Events'
@@ -36,10 +39,18 @@ function App() {
   const [hasEntered, setHasEntered] = useState(() => {
     return sessionStorage.getItem('dreamworld_entered') === 'true'
   })
-  const [shouldStartAudio, setShouldStartAudio] = useState(false)
+  const [shouldStartAudio, setShouldStartAudio] = useState(() => {
+    return sessionStorage.getItem('dreamworld_entered') === 'true' || window.location.pathname.startsWith('/portal')
+  })
   const [installPrompt, setInstallPrompt] = useState(null)
   const [isAppInstalled, setIsAppInstalled] = useState(false)
   const { isSoundMuted, buttonVolume } = useAudio()
+
+  useEffect(() => {
+    if (isPortal && !shouldStartAudio) {
+      setShouldStartAudio(true)
+    }
+  }, [isPortal, shouldStartAudio])
 
   useEffect(() => {
     const handleBeforeInstallPrompt = (event) => {
@@ -77,18 +88,18 @@ function App() {
     sessionStorage.setItem('dreamworld_entered', 'true')
     setHasEntered(true)
     setShouldStartAudio(true)
+    window.dispatchEvent(new Event('dw-start-ambient'))
   }
 
   // Global click sound for all clickable elements
   useEffect(() => {
     const handleClick = (e) => {
-      if (isSongsPage) return
+      if (isSongsPage || e._soundPlayed) return
       const isClickable = e.target.closest('button, a, input[type="button"], input[type="submit"], select, .clickable, .card, .nav-link, .interactive')
       if (isClickable) {
         if (!isSoundMuted && buttonVolume > 0) {
-          const audio = new Audio('/ButtonAudio.mp3')
-          audio.volume = buttonVolume
-          audio.play().catch(() => {})
+          e._soundPlayed = true
+          playButtonClickSound(buttonVolume)
         }
       }
     }
@@ -113,8 +124,8 @@ function App() {
               <Route path="/about" element={<About />} />
               <Route path="/characters" element={<Characters />} />
               <Route path="/characters/:id" element={<CharacterDetail />} />
-              <Route path="/roles" element={<Navigate to="/characters" replace />} />
-              <Route path="/roles/:id" element={<Navigate to="/characters" replace />} />
+              <Route path="/roles" element={<Roles />} />
+              <Route path="/roles/:id" element={<RoleDetail />} />
               <Route path="/creator" element={<Creator />} />
               <Route path="/quests" element={<Quests />} />
               <Route path="/events" element={<Events />} />

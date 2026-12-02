@@ -11,9 +11,9 @@ import './Home.css'
 function Home() {
   const { announcement, loading, appSettings } = useContent()
 
-  if (loading) return <div className="loading-state">Syncing with DreamWorld...</div>
-
   useEffect(() => {
+    if (loading) return
+
     const observerOptions = {
       threshold: 0.15,
       rootMargin: '0px 0px -80px 0px'
@@ -34,7 +34,9 @@ function Home() {
 
 
     return () => observer.disconnect()
-  }, [])
+  }, [loading])
+
+  if (loading) return <div className="loading-state">Syncing with DreamWorld...</div>
 
 
   return (

@@ -17,7 +17,7 @@ function AdminDashboard() {
     const {
         loading,
         quests, addQuest, updateQuest, deleteQuest,
-        roles, addRole, updateRole, deleteRole,
+        roles, addRole, updateRole, deleteRole, syncViableRoles,
         characters, addCharacter, updateCharacter, deleteCharacter, reorderCharacter,
         sponsors, addSponsor, updateSponsor, deleteSponsor,
         events, addEvent, updateEvent, deleteEvent,
@@ -443,6 +443,26 @@ function AdminDashboard() {
 
                 {activeTab === 'roles' && (
                     <div className="admin-section animate-fade">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 18, padding: '14px 18px', borderRadius: 10, background: 'rgba(76, 161, 175, 0.1)', border: '1px solid rgba(76, 161, 175, 0.3)' }}>
+                            <div>
+                                <h4 style={{ margin: 0, color: 'var(--color-gold)' }}>Viable One-Word Roles</h4>
+                                <p style={{ margin: '4px 0 0', fontSize: '0.84rem', color: 'var(--color-gray)' }}>
+                                    Sync the 9 non-overlapping one-word roles (Builders, Cultivators, Culinarians, Artists, Scholars, Healers, Athletes, Guardians, Antagonists) to the cloud database.
+                                </p>
+                            </div>
+                            <Button
+                                type="button"
+                                variant="secondary"
+                                onClick={async () => {
+                                    if (!window.confirm('Apply the 9 one-word viable roles to Supabase and migrate legacy florist/ranger assignments?')) return
+                                    const ok = await syncViableRoles()
+                                    if (ok) alert('✅ Viable 1-word roles synced to database!')
+                                    else alert('❌ Could not sync roles to database. Check console/connection.')
+                                }}
+                            >
+                                ✨ Apply Viable 1-Word Roles
+                            </Button>
+                        </div>
                         <div className="admin-split-layout">
                             <Card className="admin-form-card">
                                 <h3>{editingId ? 'Edit Role' : 'Add New Role'}</h3>
@@ -654,7 +674,22 @@ function AdminDashboard() {
                                 <form onSubmit={handleMemberSubmit} className="admin-form">
                                     <div className="form-row">
                                         <div className="form-group"><label>Full Name</label><input type="text" value={memberFormData.name} onChange={(e) => setMemberFormData({ ...memberFormData, name: e.target.value })} required /></div>
-                                        <div className="form-group"><label>Title (e.g. Lead Artist)</label><input type="text" value={memberFormData.title} onChange={(e) => setMemberFormData({ ...memberFormData, title: e.target.value })} required /></div>
+                                        <div className="form-group"><label>Title / Craft (e.g. Baker, Architect, Tailor)</label><input type="text" value={memberFormData.title} onChange={(e) => setMemberFormData({ ...memberFormData, title: e.target.value })} required /></div>
+                                    </div>
+                                    <div className="form-group-full" style={{ marginBottom: '15px' }}>
+                                        <label>Core Role (One-Word Identity)</label>
+                                        <select
+                                            value={memberFormData.role || ''}
+                                            onChange={(e) => setMemberFormData({ ...memberFormData, role: e.target.value })}
+                                            style={{ width: '100%', padding: '10px', borderRadius: '8px', background: 'rgba(0,0,0,0.35)', color: 'var(--color-text)', border: '1px solid rgba(76, 161, 175, 0.35)' }}
+                                        >
+                                            <option value="">Select Core Role...</option>
+                                            {roles.map(r => (
+                                                <option key={r.id} value={r.id}>
+                                                    {r.singular} ({r.name}){r.includes?.length ? ` — ${r.includes.slice(0, 4).join(', ')}` : ''}
+                                                </option>
+                                            ))}
+                                        </select>
                                     </div>
                                     <div className="form-row admin-uploaders-row" style={{ gap: '20px' }}>
                                         <ImageUpload
@@ -1473,7 +1508,11 @@ Your task today is to complete Chapter 2 of Advanced Magic. Focus on the breathi
                                                     <h4 style={{ margin: '0 0 4px', color: 'var(--color-primary)', fontSize: '1.05rem' }}>{app.name}</h4>
                                                     <p style={{ margin: '0 0 2px', fontSize: '0.82rem', color: 'var(--color-text-sub)' }}>📧 {app.email} &nbsp;|&nbsp; 📞 {app.phone}</p>
                                                     <p style={{ margin: '0 0 2px', fontSize: '0.82rem', color: 'var(--color-text-sub)' }}>🎂 Age: {app.age} &nbsp;|&nbsp; ⚧ {app.gender}</p>
-                                                    <p style={{ margin: '4px 0 0', fontSize: '0.85rem' }}><strong style={{ color: '#a8edea' }}>Role:</strong> {app.role || app.otherrole || '—'}</p>
+                                                    <p style={{ margin: '4px 0 0', fontSize: '0.85rem' }}>
+                                                        <strong style={{ color: '#a8edea' }}>Role:</strong>{' '}
+                                                        {app.role ? (roles.find(r => r.id === app.role)?.singular || app.role) : 'Suggested Role'}
+                                                        {app.otherrole ? ` — ${app.otherrole}` : (!app.role ? ' —' : '')}
+                                                    </p>
                                                 </div>
                                                 <div style={{ fontSize: '0.78rem', color: 'var(--color-text-sub)', textAlign: 'right' }}>
                                                     {(app.submitted_at || app.created_at) ? new Date(app.submitted_at || app.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''}
@@ -1494,11 +1533,13 @@ Your task today is to complete Chapter 2 of Advanced Magic. Focus on the breathi
                                             <div style={{ marginTop: '14px', display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                                                 <button
                                                     onClick={() => {
+                                                        const matchedRole = roles.find(r => r.id === app.role)
                                                         // Pre-fill the members form with this applicant's data then switch to members tab
                                                         setMemberFormData(prev => ({
                                                             ...prev,
                                                             name: app.name || '',
-                                                            role: app.role || app.otherrole || '',
+                                                            role: matchedRole ? matchedRole.id : '',
+                                                            title: app.otherrole || matchedRole?.singular || app.role || '',
                                                             avatar: app.avatar || '',
                                                             bio: `${app.whydream || ''} ${app.whyrole || ''}`.trim()
                                                         }))

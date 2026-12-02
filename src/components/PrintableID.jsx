@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { useContent } from '../context/ContentContext'
+import { resolveRoleId } from '../data/characters'
 import './Printables.css'
 
 const PrintableID = ({ dreamer, onClose, readOnly = false }) => {
@@ -7,7 +8,8 @@ const PrintableID = ({ dreamer, onClose, readOnly = false }) => {
     const [validTill, setValidTill] = useState('2026')
     const [activeSide, setActiveSide] = useState('front') // 'front' or 'back'
 
-    const roleObj = roles.find(r => r.id === dreamer.role) || { singular: dreamer.role, image: '', description: '' }
+    const resolvedRoleId = resolveRoleId(dreamer.role)
+    const roleObj = roles.find(r => r.id === dreamer.role) || roles.find(r => resolveRoleId(r.id) === resolvedRoleId) || { singular: dreamer.role, image: '', description: '' }
 
     const initialBio = dreamer.bio || roleObj.description || "A dedicated dreamer exploring the wonders of this world."
     const [editableBio, setEditableBio] = useState(initialBio)

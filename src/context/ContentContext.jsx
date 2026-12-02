@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useEffect, useMemo } from 'react'
 import { supabase } from '../lib/supabase'
 import { quests as initialQuests } from '../data/quests'
-import { roles as initialRoles, characters as initialCharacters } from '../data/characters'
+import { roles as initialRoles, characters as initialCharacters, ROLE_SPECIALTIES, resolveRoleId } from '../data/characters'
 import { events as initialEvents } from '../data/events'
 
 
@@ -55,10 +55,11 @@ export const ContentProvider = ({ children }) => {
 
             // 2. Fetch Roles
             const { data: rData } = await supabase.from('roles').select('*').order('created_at', { ascending: true })
-            if (rData) {
+            if (rData && rData.length > 0) {
                 setRoles(rData.map(r => ({
                     ...r,
                     traits: typeof r.traits === 'string' ? r.traits.split('\n').filter(t => t.trim()) : [],
+                    includes: ROLE_SPECIALTIES[r.id] || ROLE_SPECIALTIES[resolveRoleId(r.id)] || [],
                     is_exclusive: r.is_exclusive === true || r.is_exclusive === 'true'
                 })))
             }
@@ -279,6 +280,44 @@ export const ContentProvider = ({ children }) => {
 
     const deleteRole = async (id) => {
         if (await saveToSupabase('roles', null, true, id)) fetchData()
+    }
+
+    const syncViableRoles = async () => {
+        try {
+            const existingById = new Map(roles.map(r => [r.id, r]))
+            const payloads = initialRoles.map(role => {
+                const existing = existingById.get(role.id) || existingById.get(
+                    Object.keys(ROLE_SPECIALTIES).find(k => resolveRoleId(k) === role.id)
+                )
+                return {
+                    id: role.id,
+                    name: role.name,
+                    singular: role.singular,
+                    description: role.description,
+                    color: role.color,
+                    traits: Array.isArray(role.traits) ? role.traits.join('\n') : role.traits,
+                    philosophy: role.philosophy,
+                    is_exclusive: role.isExclusive || false,
+                    image: existing?.image || role.image || ''
+                }
+            })
+
+            const { error: upsertErr } = await supabase.from('roles').upsert(payloads)
+            if (upsertErr) throw upsertErr
+
+            // Migrate legacy dreamer role IDs so existing members map to the new 1-word roles
+            await supabase.from('dreamers').update({ role: 'cultivator' }).eq('role', 'florist')
+            await supabase.from('dreamers').update({ role: 'guardian' }).eq('role', 'ranger')
+
+            // Remove legacy redundant role rows
+            await supabase.from('roles').delete().in('id', ['florist', 'ranger'])
+
+            await fetchData()
+            return true
+        } catch (err) {
+            console.error('Failed to sync viable roles:', err)
+            return false
+        }
     }
 
     const addCharacter = async (newChar) => {
@@ -708,7 +747,7 @@ export const ContentProvider = ({ children }) => {
         <ContentContext.Provider value={{
             loading,
             quests, addQuest, updateQuest, deleteQuest,
-            roles, addRole, updateRole, deleteRole,
+            roles, addRole, updateRole, deleteRole, syncViableRoles,
             characters, addCharacter, updateCharacter, deleteCharacter,
             sponsors, addSponsor, updateSponsor, deleteSponsor,
             events, addEvent, updateEvent, deleteEvent,

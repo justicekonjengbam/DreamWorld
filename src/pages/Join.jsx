@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import { useContent } from '../context/ContentContext'
+import { ROLE_SPECIALTIES, resolveRoleId } from '../data/characters'
 import Card from '../components/Card'
 import SectionHeader from '../components/SectionHeader'
 import Button from '../components/Button'
@@ -82,8 +84,10 @@ function Join() {
       errors.phone = 'Phone number is required'
     }
 
-    if (!dreamerForm.role.trim()) {
-      errors.role = 'Please write your role'
+    if (!dreamerForm.role) {
+      errors.role = 'Please select a role or choose "Suggest a role"'
+    } else if (dreamerForm.role === '__suggest__' && !dreamerForm.otherRole.trim()) {
+      errors.otherRole = 'Please write the role you would like to suggest'
     }
 
     if (!dreamerForm.reason.trim()) {
@@ -91,7 +95,7 @@ function Join() {
     }
 
     if (!dreamerForm.roleReason.trim()) {
-      errors.roleReason = 'Please tell us why you chose this role'
+      errors.roleReason = 'Please tell us why you chose or suggested this role'
     }
 
     // Bot Verification Check
@@ -137,7 +141,7 @@ function Join() {
       phone: sanitizeInput(dreamerForm.phone),
       age: sanitizeInput(dreamerForm.age),
       gender: sanitizeInput(dreamerForm.gender),
-      role: sanitizeInput(dreamerForm.role),
+      role: dreamerForm.role === '__suggest__' ? '' : sanitizeInput(dreamerForm.role),
       otherRole: sanitizeInput(dreamerForm.otherRole),
       avatar: sanitizeInput(dreamerForm.avatar),
       reason: sanitizeInput(dreamerForm.reason),
@@ -292,17 +296,77 @@ function Join() {
                   </div>
 
                   <div className="form-group">
-                    <label htmlFor="dreamer-role">Write Your Desired Role *</label>
-                    <input
-                      type="text"
+                    <label htmlFor="dreamer-role">Choose Your Role *</label>
+                    <select
                       id="dreamer-role"
                       name="role"
                       value={dreamerForm.role}
                       onChange={handleDreamerChange}
                       className={dreamerErrors.role ? 'error' : ''}
-                      placeholder="e.g. Visionary Architect, Music Composer, Software Engineer, Storyteller, Healer..."
-                    />
+                    >
+                      <option value="">Select a role...</option>
+                      {roles
+                        .filter(r => r.is_exclusive !== true && r.is_exclusive !== 'true')
+                        .map(role => {
+                          const crafts =
+                            (Array.isArray(role.includes) && role.includes.length > 0 && role.includes) ||
+                            ROLE_SPECIALTIES[role.id] ||
+                            ROLE_SPECIALTIES[resolveRoleId(role.id)] ||
+                            []
+                          const craftsPreview = crafts.length > 0 ? ` — ${crafts.slice(0, 4).join(', ')}` : ''
+                          return (
+                            <option key={role.id} value={role.id}>
+                              {role.singular}{craftsPreview}
+                            </option>
+                          )
+                        })}
+                      <option value="__suggest__">✨ Other — Suggest a role not on the list</option>
+                    </select>
                     {dreamerErrors.role && <span className="error-message">{dreamerErrors.role}</span>}
+                    {(() => {
+                      if (!dreamerForm.role || dreamerForm.role === '__suggest__') return null
+                      const selectedRole = roles.find(r => r.id === dreamerForm.role)
+                      if (!selectedRole) return null
+                      const crafts =
+                        (Array.isArray(selectedRole.includes) && selectedRole.includes.length > 0 && selectedRole.includes) ||
+                        ROLE_SPECIALTIES[selectedRole.id] ||
+                        []
+                      return (
+                        <div className="role-selection-hint">
+                          <p className="role-hint-desc">{selectedRole.description}</p>
+                          {crafts.length > 0 && (
+                            <p className="role-hint-crafts">
+                              <strong>Includes:</strong> {crafts.join(' • ')}
+                            </p>
+                          )}
+                        </div>
+                      )
+                    })()}
+                    <small className="role-browse-link">
+                      Not sure which fits? <Link to="/roles">Explore all roles &amp; crafts →</Link>
+                    </small>
+                  </div>
+
+                  <div className="form-group">
+                    <label htmlFor="dreamer-otherRole">
+                      {dreamerForm.role === '__suggest__'
+                        ? 'Suggest a Role Not on the List *'
+                        : 'Your Specific Craft / Specialty (Optional)'}
+                    </label>
+                    <input
+                      type="text"
+                      id="dreamer-otherRole"
+                      name="otherRole"
+                      value={dreamerForm.otherRole}
+                      onChange={handleDreamerChange}
+                      className={dreamerErrors.otherRole ? 'error' : ''}
+                      placeholder={
+                        dreamerForm.role === '__suggest__'
+                          ? 'Write the new role you would like to suggest...'
+                          : 'e.g. Baker, Architect, Tailor, Fashion Designer, Farmer, Gardener...'
+                      }
+                    />
+                    {dreamerErrors.otherRole && <span className="error-message">{dreamerErrors.otherRole}</span>}
                   </div>
 
                   <div className="form-group-full" style={{ marginBottom: '20px' }}>
@@ -397,7 +461,15 @@ function Join() {
                 <div className="success-message">
                   <div className="success-icon">📜</div>
                   <h3>Application Submitted</h3>
-                  <p>Your petition to join as a <strong>{roles && roles.find(r => r.id === dreamerForm.role)?.singular || 'Dreamer'}</strong> has been inscribed in the Archives.</p>
+                  <p>
+                    Your petition to join as a{' '}
+                    <strong>
+                      {dreamerForm.role === '__suggest__'
+                        ? (dreamerForm.otherRole || 'Suggested Role')
+                        : (roles && roles.find(r => r.id === dreamerForm.role)?.singular) || dreamerForm.otherRole || 'Dreamer'}
+                    </strong>
+                    {dreamerForm.role !== '__suggest__' && dreamerForm.otherRole ? ` (${dreamerForm.otherRole})` : ''} has been inscribed in the Archives.
+                  </p>
                   <p>The Council shall review your request with great care.</p>
                   <p className="success-note">
                     Await a formal decree via Email or WhatsApp regarding your acceptance into the DreamWorld.

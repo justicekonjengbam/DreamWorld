@@ -1,141 +1,169 @@
-// Character Roles/Categories
+// Legacy role ID aliases for smooth migration to the 9 one-word core roles
+export const ROLE_ALIASES = {
+  florist: 'cultivator',
+  ranger: 'guardian'
+}
+
+export const resolveRoleId = (roleId) => {
+  if (!roleId) return ''
+  return ROLE_ALIASES[roleId] || roleId
+}
+
+// Character Roles/Categories (9 mutually exclusive, one-word identities)
 export const roles = [
-  {
-    id: 'guardian',
-    name: 'Guardians',
-    singular: 'Guardian',
-    description: 'Architects and guides of DreamWorld. They weave together nature, technology, and community.',
-    color: 'linear-gradient(135deg, #FFD700, #4CA1AF)',
-    traits: [
-      'Visionary Leadership',
-      'Community Building',
-      'Systems Thinking',
-      'Educational Design',
-      'Technology & Nature Harmony'
-    ],
-    philosophy: 'Guardians believe that education and collaboration can transform the world. They create spaces where people can learn, grow, and build together.'
-  },
-  {
-    id: 'florist',
-    name: 'Florists',
-    singular: 'Florist',
-    description: 'Represents nature, beauty, and meaning. Shares plant/flower knowledge, eco-living habits, and calming creative content.',
-    color: 'linear-gradient(135deg, #4CAF50, #5fd65f)',
-    traits: [
-      'Nature Connection',
-      'Plant & Flower Knowledge',
-      'Eco-Living Practices',
-      'Aesthetic Sensibility',
-      'Calming Creativity'
-    ],
-    philosophy: 'Florists teach us that beauty is essential food for the spirit. They help us slow down, observe, and appreciate the quiet miracles of nature around us.'
-  },
-  {
-    id: 'healer',
-    name: 'Healers',
-    singular: 'Healer',
-    description: 'Supports wellness (non-medical): mindset, routines, rest, confidence, and recovery. Helps members stay balanced while learning and building.',
-    color: 'linear-gradient(135deg, #A8E6CF, #56CCF2)',
-    traits: [
-      'Mindset Support',
-      'Wellness Routines',
-      'Rest & Recovery',
-      'Confidence Building',
-      'Balance Maintenance'
-    ],
-    philosophy: 'Healers believe true growth requires balance. They nurture mental wellness, self-care practices, and the confidence needed to thrive in all areas of life.'
-  },
   {
     id: 'builder',
     name: 'Builders',
     singular: 'Builder',
-    description: 'Creates tools and projects that help life—DIY, tech, repairs, coding, robotics, and practical inventions. Teaches by showing progress.',
+    description: 'Shapes the physical and digital world—from architecture and living spaces to tools, engineering, and software.',
     color: 'linear-gradient(135deg, #667eea, #764ba2)',
+    includes: ['Architect', 'Structural Designer', 'Carpenter', 'Engineer', 'Software Developer', 'Tech Maker', 'Inventor'],
     traits: [
-      'DIY & Practical Projects',
-      'Tech & Coding Skills',
-      'Problem Solving',
-      'Robotics & Inventions',
+      'Architectural & Spatial Design',
+      'Practical Construction',
+      'Tech & Coding Craft',
+      'Systems Engineering',
       'Learn-by-Building'
     ],
-    philosophy: 'Builders know that making something with your hands—or code—is one of the best ways to learn. They create practical tools and share the journey of building.'
+    philosophy: 'Builders turn imagination into lasting form. Whether drafting living architecture or writing open tools, they build the foundations DreamWorld stands on.'
   },
   {
-    id: 'scholar',
-    name: 'Scholars',
-    singular: 'Scholar',
-    description: 'Turns complex ideas into simple lessons. Shares mini-explainers, resources, study methods, and "learn together" content.',
-    color: 'linear-gradient(135deg, #f093fb, #f5576c)',
-    traits: [
-      'Knowledge Simplification',
-      'Teaching Methods',
-      'Resource Curation',
-      'Study Techniques',
-      'Collaborative Learning'
-    ],
-    philosophy: 'Scholars believe knowledge should be accessible to everyone. They break down complex topics into digestible lessons and make learning a collaborative adventure.'
-  },
-  {
-    id: 'ranger',
-    name: 'Rangers',
-    singular: 'Ranger',
-    description: 'Takes DreamWorld into the real world: cleanups, planting, community help, outdoor learning, and environment-focused quests.',
+    id: 'cultivator',
+    name: 'Cultivators',
+    singular: 'Cultivator',
+    description: 'Tends the living earth—growing food, nurturing gardens and flowers, and protecting natural ecosystems.',
     color: 'linear-gradient(135deg, #2E7D32, #66BB6A)',
+    includes: ['Farmer', 'Gardener', 'Florist', 'Botanist', 'Herbalist', 'Permaculture Grower', 'Eco-Steward'],
     traits: [
-      'Environmental Action',
-      'Community Service',
-      'Outdoor Education',
-      'Sustainability Practice',
-      'Real-World Impact'
+      'Farming & Food Growing',
+      'Gardening & Floristry',
+      'Soil & Plant Wisdom',
+      'Sustainable Living',
+      'Nature Stewardship'
     ],
-    philosophy: 'Rangers bridge the digital and physical worlds. They take action in their communities, protect nature, and turn online ideas into real-world change.'
+    philosophy: 'Cultivators know that every thriving world begins in the soil. Through patience, care, and respect for nature, they keep life blooming.'
   },
   {
-    id: 'athlete',
-    name: 'Athletes',
-    singular: 'Athlete',
-    description: 'Trains discipline and teamwork through sports and fitness. Shares drills, challenges, and growth mindset through movement.',
-    color: 'linear-gradient(135deg, #FF6F61, #C33764)',
+    id: 'culinarian',
+    name: 'Culinarians',
+    singular: 'Culinarian',
+    description: 'Nourishes the community through culinary craft—cooking, baking, pastry arts, and mindful nourishment.',
+    color: 'linear-gradient(135deg, #F7971E, #FFD200)',
+    includes: ['Baker', 'Cook', 'Chef', 'Cake & Pastry Artist', 'Barista', 'Nutrition Crafter'],
     traits: [
-      'Physical Excellence',
-      'Mental Discipline',
-      'Team Synergy',
-      'Fitness Challenges',
-      'Movement Practice'
+      'Baking & Pastry Arts',
+      'Everyday & Festive Cooking',
+      'Flavor Craftsmanship',
+      'Warm Hospitality',
+      'Mindful Nourishment'
     ],
-    philosophy: 'Athletes know that mastery comes through repetition and discipline. They bring the energy of movement to DreamWorld, showing that body and mind grow together.'
+    philosophy: 'Culinarians bring people together around the table. From warm bread to celebratory cakes and wholesome meals, they turn simple ingredients into shared joy.'
   },
   {
     id: 'artist',
     name: 'Artists',
     singular: 'Artist',
-    description: 'Brings DreamWorld to life visually and creatively—design, drawing, editing, music, photography, posters, and aesthetic worldbuilding.',
+    description: 'Expresses the soul of DreamWorld through visual art, fashion, tailoring, music, photography, and storytelling.',
     color: 'linear-gradient(135deg, #FA8BFF, #2BD2FF)',
+    includes: ['Visual Artist', 'Illustrator', 'Painter', 'Fashion Designer', 'Tailor', 'Musician', 'Photographer', 'Writer'],
     traits: [
-      'Visual Design',
-      'Creative Expression',
-      'Aesthetic Curation',
-      'Music & Photography',
-      'World Building'
+      'Visual & Fine Art',
+      'Fashion & Tailoring',
+      'Music & Soundcraft',
+      'Photography & Design',
+      'Creative Storytelling'
     ],
-    philosophy: 'Artists paint the soul of DreamWorld. They transform ideas into visual stories, create beauty that inspires, and make the universe feel alive through creativity.'
+    philosophy: 'Artists weave beauty and meaning into everything people see, wear, and hear. From canvas and melody to fabric and thread, they make the world feel alive.'
+  },
+  {
+    id: 'scholar',
+    name: 'Scholars',
+    singular: 'Scholar',
+    description: 'Explores, simplifies, and shares knowledge—turning complex ideas into clear lessons for everyone.',
+    color: 'linear-gradient(135deg, #f093fb, #f5576c)',
+    includes: ['Teacher', 'Mentor', 'Researcher', 'Librarian', 'Study Guide', 'Philosopher'],
+    traits: [
+      'Knowledge Simplification',
+      'Teaching & Mentorship',
+      'Deep Research',
+      'Resource Curation',
+      'Collaborative Learning'
+    ],
+    philosophy: 'Scholars believe wisdom grows when shared openly. They illuminate tough ideas and help every dreamer keep learning.'
+  },
+  {
+    id: 'healer',
+    name: 'Healers',
+    singular: 'Healer',
+    description: 'Supports wellbeing, rest, emotional balance, and steady mindset habits so dreamers can grow sustainably.',
+    color: 'linear-gradient(135deg, #A8E6CF, #56CCF2)',
+    includes: ['Wellness Guide', 'Mindset Coach', 'Habit Mentor', 'Counselor', 'Caregiver', 'Recovery Guide'],
+    traits: [
+      'Mental & Emotional Care',
+      'Healthy Routines',
+      'Rest & Recovery',
+      'Confidence Building',
+      'Compassionate Support'
+    ],
+    philosophy: 'Healers remind us that sustainable growth requires care and balance. They help people restore their energy and move forward with calm strength.'
+  },
+  {
+    id: 'athlete',
+    name: 'Athletes',
+    singular: 'Athlete',
+    description: 'Cultivates physical strength, discipline, agility, and teamwork through sports and mindful movement.',
+    color: 'linear-gradient(135deg, #FF6F61, #C33764)',
+    includes: ['Athlete', 'Sports Coach', 'Fitness Trainer', 'Runner', 'Martial Artist', 'Dancer'],
+    traits: [
+      'Physical Excellence',
+      'Daily Discipline',
+      'Team Synergy',
+      'Movement Mastery',
+      'Resilient Mindset'
+    ],
+    philosophy: 'Athletes show that body and mind sharpen each other. Through practice, teamwork, and grit, they turn effort into momentum.'
+  },
+  {
+    id: 'guardian',
+    name: 'Guardians',
+    singular: 'Guardian',
+    description: 'Guides community harmony, organizes gatherings, coordinates quests, and stewards shared systems.',
+    color: 'linear-gradient(135deg, #FFD700, #4CA1AF)',
+    includes: ['Community Leader', 'Event Host', 'Mediator', 'Quest Coordinator', 'Field Ranger', 'Systems Steward'],
+    traits: [
+      'Community Stewardship',
+      'Event & Quest Coordination',
+      'Conflict Mediation',
+      'Civic Leadership',
+      'Field Action'
+    ],
+    philosophy: 'Guardians hold the space where everyone else can thrive. They connect people, organize action, and protect the spirit of cooperation.'
   },
   {
     id: 'antagonist',
     name: 'Antagonists',
     singular: 'Antagonist',
-    description: 'Creates playful challenges and controlled chaos during events—testing skills, teamwork, and creativity to make quests more exciting (never harmful, always fair).',
+    description: 'Crafts playful challenges, puzzles, and fair-play rivalries during events to test strategy, creativity, and teamwork.',
     color: 'linear-gradient(135deg, #FF4D6D, #7B2CBF)',
+    includes: ['Challenge Designer', 'Game Master', 'Event Rival', 'Strategist', 'Puzzle Maker'],
     traits: [
       'Challenge Design',
-      'Mischief with Rules',
-      'Psychology & Strategy',
-      'Improv & Roleplay',
-      'Fair Play'
+      'Fair-Play Rivalry',
+      'Strategy & Puzzles',
+      'Improv & Storytelling',
+      'Event Energy'
     ],
-    philosophy: 'Antagonists are the spice, not the poison. They turn events into stories by introducing obstacles, twists, and rival quests—pushing everyone to grow while keeping it safe, respectful, and fun.'
+    philosophy: 'Antagonists are the spark that turns routine events into memorable stories—pushing everyone to grow through respectful, exciting challenges.'
   }
 ]
+
+export const ROLE_SPECIALTIES = roles.reduce((acc, role) => {
+  acc[role.id] = role.includes
+  return acc
+}, {
+  florist: ['Farmer', 'Gardener', 'Florist', 'Botanist', 'Herbalist', 'Permaculture Grower', 'Eco-Steward'],
+  ranger: ['Community Leader', 'Event Host', 'Mediator', 'Quest Coordinator', 'Field Ranger', 'Systems Steward']
+})
 
 
 // Creator/Founder (Special - Not part of regular roles)
@@ -173,7 +201,7 @@ export const characters = [
   {
     id: 'Florist-001',
     name: 'Priyaluxmi Konjengbam',
-    role: 'florist',
+    role: 'cultivator',
     title: 'Lead Florist',
     avatar: '/Priyaluxmi.png',
     coverImage: '/Priyaluxmi1.png',
@@ -218,8 +246,8 @@ export const characters = [
   {
     id: 'artist-002',
     name: 'Bidyashwori',
-    role: 'artist',
-    title: 'cake artist',
+    role: 'culinarian',
+    title: 'Cake Artist & Baker',
     avatar: '/Bidya1.png',
     coverImage: '/BidyaBackground.png',
     bio: 'I bake stories you can taste, DreamWorld Cake Artist, turning simple ingredients into little moments of magic',
@@ -250,13 +278,15 @@ export const characters = [
 
 // Helper function to get characters by role
 export const getCharactersByRole = (roleId) => {
-  return characters.filter(char => char.role === roleId)
+  const targetId = resolveRoleId(roleId)
+  return characters.filter(char => resolveRoleId(char.role) === targetId)
 }
 
 
 // Helper function to get role by id
 export const getRoleById = (roleId) => {
-  return roles.find(role => role.id === roleId)
+  const targetId = resolveRoleId(roleId)
+  return roles.find(role => role.id === targetId) || roles.find(role => role.id === roleId)
 }
 
 

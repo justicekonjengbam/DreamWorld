@@ -33,6 +33,15 @@ function Characters() {
           subtitle="Meet the people building DreamWorld together"
         />
 
+        <div className="view-roles-banner">
+          <Card hover={false}>
+            <p>Not sure which DreamWorld role fits your craft (like Architect, Baker, Farmer, or Fashion Designer)?</p>
+            <Link to="/roles" className="roles-banner-link">
+              Explore the 9 One-Word Roles &amp; Crafts →
+            </Link>
+          </Card>
+        </div>
+
         <ImageModal
           src={modalImage}
           alt="Member Photo"

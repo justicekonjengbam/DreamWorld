@@ -474,10 +474,17 @@ export default function PortalDashboard() {
                             <h3 style={{ marginTop: 0, color: themeColor, fontSize: '1.1rem' }}>{announcement.title}</h3>
                             <p style={{ lineHeight: 1.72, color: 'var(--color-text-semi)', fontSize: '0.93rem', marginBottom: announcement.linkText ? 16 : 0 }}>{announcement.content}</p>
                             {announcement.linkText && announcement.linkTo && (
-                                <a href={announcement.linkTo}
-                                    style={{ display: 'inline-block', padding: '10px 20px', background: themeColor, color: '#0d1326', borderRadius: 10, fontWeight: 700, fontSize: '0.9rem', textDecoration: 'none' }}>
-                                    {announcement.linkText}
-                                </a>
+                                announcement.linkTo.startsWith('/') ? (
+                                    <Link to={announcement.linkTo}
+                                        style={{ display: 'inline-block', padding: '10px 20px', background: themeColor, color: '#0d1326', borderRadius: 10, fontWeight: 700, fontSize: '0.9rem', textDecoration: 'none' }}>
+                                        {announcement.linkText}
+                                    </Link>
+                                ) : (
+                                    <a href={announcement.linkTo} target="_blank" rel="noopener noreferrer"
+                                        style={{ display: 'inline-block', padding: '10px 20px', background: themeColor, color: '#0d1326', borderRadius: 10, fontWeight: 700, fontSize: '0.9rem', textDecoration: 'none' }}>
+                                        {announcement.linkText}
+                                    </a>
+                                )
                             )}
                         </div>
                     ) : (

@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, useRef } from 'react'
+import { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react'
 import { initialSongs } from '../data/songs'
 
 const AudioContext = createContext()
@@ -24,14 +24,17 @@ export function AudioProvider({ children }) {
   const [duration, setDuration] = useState(0)
   const [isShuffle, setIsShuffle] = useState(false)
   const [isRepeat, setIsRepeat] = useState(false)
+  const [customAudioElement, setCustomAudioElement] = useState(null)
 
   const customAudioRef = useRef(null)
-  
+
   // Keep refs for event listener closures to avoid stale state
   const activeSongRef = useRef(activeSong)
   const songsListRef = useRef(songsList)
   const isShuffleRef = useRef(isShuffle)
   const isRepeatRef = useRef(isRepeat)
+  const isSwitchingSongRef = useRef(false)
+  const playCustomSongRef = useRef(null)
 
   useEffect(() => {
     activeSongRef.current = activeSong
@@ -49,13 +52,51 @@ export function AudioProvider({ children }) {
     isRepeatRef.current = isRepeat
   }, [isRepeat])
 
+  // Custom playback functions
+  const playCustomSong = useCallback((song) => {
+    const audio = customAudioRef.current
+    if (!audio || !song) return
+
+    const currentActive = activeSongRef.current
+    const isSameSong = currentActive && currentActive.id === song.id
+
+    if (!isSameSong) {
+      isSwitchingSongRef.current = true
+      audio.src = song.src
+      audio.load()
+      activeSongRef.current = song
+      setActiveSong(song)
+    }
+
+    setIsSoundMuted(false)
+    audio.muted = false
+    setIsPlayingCustom(true)
+
+    audio.play()
+      .then(() => {
+        isSwitchingSongRef.current = false
+        setIsPlayingCustom(true)
+      })
+      .catch(err => {
+        isSwitchingSongRef.current = false
+        if (err?.name !== 'AbortError') {
+          setIsPlayingCustom(false)
+          console.warn("Audio play blocked or failed:", err)
+        }
+      })
+  }, [])
+
+  useEffect(() => {
+    playCustomSongRef.current = playCustomSong
+  }, [playCustomSong])
+
   // Initialize shared audio object
   useEffect(() => {
-    customAudioRef.current = new Audio()
-    customAudioRef.current.volume = musicVolume
-    customAudioRef.current.muted = isSoundMuted
-
-    const audio = customAudioRef.current
+    const audio = new Audio()
+    audio.volume = musicVolume
+    audio.muted = isSoundMuted
+    customAudioRef.current = audio
+    setCustomAudioElement(audio)
 
     const handleTimeUpdate = () => {
       setCurrentTime(audio.currentTime)
@@ -63,6 +104,17 @@ export function AudioProvider({ children }) {
 
     const handleLoadedMetadata = () => {
       setDuration(audio.duration || 0)
+    }
+
+    const handlePlay = () => {
+      isSwitchingSongRef.current = false
+      setIsPlayingCustom(true)
+    }
+
+    const handlePause = () => {
+      if (!isSwitchingSongRef.current && !audio.ended) {
+        setIsPlayingCustom(false)
+      }
     }
 
     const handleEnded = () => {
@@ -74,14 +126,14 @@ export function AudioProvider({ children }) {
 
       if (repeatVal) {
         audio.currentTime = 0
-        audio.play().then(() => setIsPlayingCustom(true)).catch(() => {})
+        audio.play().then(() => setIsPlayingCustom(true)).catch(() => setIsPlayingCustom(false))
       } else if (shuffleVal && currentList.length > 0) {
         const randomIndex = Math.floor(Math.random() * currentList.length)
-        playCustomSong(currentList[randomIndex])
+        playCustomSongRef.current?.(currentList[randomIndex])
       } else if (currentActive && currentList.length > 0) {
         const currentIndex = currentList.findIndex(s => s.id === currentActive.id)
         if (currentIndex !== -1 && currentIndex < currentList.length - 1) {
-          playCustomSong(currentList[currentIndex + 1])
+          playCustomSongRef.current?.(currentList[currentIndex + 1])
         } else {
           setIsPlayingCustom(false)
         }
@@ -92,13 +144,18 @@ export function AudioProvider({ children }) {
 
     audio.addEventListener('timeupdate', handleTimeUpdate)
     audio.addEventListener('loadedmetadata', handleLoadedMetadata)
+    audio.addEventListener('play', handlePlay)
+    audio.addEventListener('pause', handlePause)
     audio.addEventListener('ended', handleEnded)
 
     return () => {
       audio.pause()
       audio.removeEventListener('timeupdate', handleTimeUpdate)
       audio.removeEventListener('loadedmetadata', handleLoadedMetadata)
+      audio.removeEventListener('play', handlePlay)
+      audio.removeEventListener('pause', handlePause)
       audio.removeEventListener('ended', handleEnded)
+      customAudioRef.current = null
     }
   }, [])
 
@@ -122,39 +179,16 @@ export function AudioProvider({ children }) {
     localStorage.setItem('dw_button_volume', buttonVolume)
   }, [buttonVolume])
 
-  // Custom playback functions
-  const playCustomSong = (song) => {
-    if (!customAudioRef.current) return
-
-    const isSameSong = activeSong && activeSong.id === song.id;
-
-    if (!isSameSong) {
-      customAudioRef.current.src = song.src
-      customAudioRef.current.load()
-      setActiveSong(song)
-    }
-
-    setIsSoundMuted(false)
-    customAudioRef.current.muted = false
-
-    customAudioRef.current.play()
-      .then(() => {
-        setIsPlayingCustom(true)
-      })
-      .catch(err => {
-        console.warn("Audio play blocked or failed:", err)
-      })
-  }
-
   const pauseCustomSong = () => {
     if (!customAudioRef.current) return
+    isSwitchingSongRef.current = false
     customAudioRef.current.pause()
     setIsPlayingCustom(false)
   }
 
   const nextCustomSong = () => {
     if (songsList.length === 0) return
-    
+
     if (isShuffle) {
       const randomIndex = Math.floor(Math.random() * songsList.length)
       playCustomSong(songsList[randomIndex])
@@ -182,11 +216,11 @@ export function AudioProvider({ children }) {
   }
 
   return (
-    <AudioContext.Provider value={{ 
+    <AudioContext.Provider value={{
       isSoundMuted, setIsSoundMuted,
       musicVolume, setMusicVolume,
       buttonVolume, setButtonVolume,
-      
+
       // Custom songs attributes
       songsList, setSongsList,
       activeSong, setActiveSong,
@@ -194,8 +228,8 @@ export function AudioProvider({ children }) {
       currentTime, duration,
       isShuffle, setIsShuffle,
       isRepeat, setIsRepeat,
-      customAudioElement: customAudioRef.current,
-      
+      customAudioElement,
+
       // Control methods
       playCustomSong, pauseCustomSong,
       nextCustomSong, prevCustomSong,
@@ -209,4 +243,3 @@ export function AudioProvider({ children }) {
 export function useAudio() {
   return useContext(AudioContext)
 }
-

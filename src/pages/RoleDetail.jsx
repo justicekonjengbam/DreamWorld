@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { useContent } from '../context/ContentContext'
+import { ROLE_SPECIALTIES, resolveRoleId } from '../data/characters'
 import Card from '../components/Card'
 import SectionHeader from '../components/SectionHeader'
 import Button from '../components/Button'
@@ -16,8 +17,14 @@ function RoleDetail() {
 
   if (loading) return <div className="loading-state">Syncing Role Path...</div>
 
-  const role = roles.find(r => r.id === id)
-  const members = characters.filter(c => c.role === id)
+  const resolvedId = resolveRoleId(id)
+  const role = roles.find(r => r.id === id) || roles.find(r => resolveRoleId(r.id) === resolvedId)
+  const members = characters.filter(c => c.role === id || resolveRoleId(c.role) === resolvedId)
+  const includes =
+    (role && Array.isArray(role.includes) && role.includes.length > 0 && role.includes) ||
+    (role && ROLE_SPECIALTIES[role.id]) ||
+    ROLE_SPECIALTIES[resolvedId] ||
+    []
 
   const openLightbox = (src) => {
     if (!src) return
@@ -66,15 +73,28 @@ function RoleDetail() {
         />
 
         <div className="role-content">
+          {includes.length > 0 && (
+            <Card hover={false}>
+              <h2>Included Crafts &amp; Specialties</h2>
+              <div className="role-detail-crafts">
+                {includes.map((craft, index) => (
+                  <span key={index} className="role-detail-craft-pill">
+                    {craft}
+                  </span>
+                ))}
+              </div>
+            </Card>
+          )}
+
           <Card hover={false}>
             <h2>Philosophy</h2>
             <p className="role-philosophy">{role.philosophy}</p>
           </Card>
 
           <Card hover={false}>
-            <h2>Core Traits & Skills</h2>
+            <h2>Core Traits &amp; Skills</h2>
             <div className="traits-grid">
-              {role.traits.map((trait, index) => (
+              {(role.traits || []).map((trait, index) => (
                 <div key={index} className="trait-item">
                   <span className="trait-icon">✦</span>
                   <span>{trait}</span>
@@ -97,8 +117,8 @@ function RoleDetail() {
                     name={member.name}
                     className="member-photo"
                     onClick={(e) => {
-                      e.preventDefault();
-                      openLightbox(member.avatar);
+                      e.preventDefault()
+                      openLightbox(member.avatar)
                     }}
                   />
                   <h3>{member.name}</h3>

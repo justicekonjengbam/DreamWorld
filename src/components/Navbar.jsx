@@ -13,6 +13,7 @@ const PRIMARY_LINKS = [
 ]
 
 const MORE_LINKS = [
+  { to: '/roles', label: 'Roles' },
   { to: '/creator', label: 'Creator' },
   { to: '/funders', label: 'Support Us' },
   { to: '/thanks', label: 'Sponsors' },

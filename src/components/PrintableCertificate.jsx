@@ -1,11 +1,13 @@
 import React, { useState } from 'react'
 import { useContent } from '../context/ContentContext'
+import { resolveRoleId } from '../data/characters'
 import './Printables.css'
 
 const PrintableCertificate = ({ dreamer, onClose, readOnly = false }) => {
     const { roles } = useContent()
     const [activeSide, setActiveSide] = useState('front') // 'front' or 'back'
-    const roleObj = roles.find(r => r.id === dreamer.role) || { singular: dreamer.role }
+    const resolvedRoleId = resolveRoleId(dreamer.role)
+    const roleObj = roles.find(r => r.id === dreamer.role) || roles.find(r => resolveRoleId(r.id) === resolvedRoleId) || { singular: dreamer.role }
 
     const [issueDate, setIssueDate] = useState(new Date().toLocaleDateString())
     const [signatory, setSignatory] = useState('The Creator')
